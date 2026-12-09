@@ -32,8 +32,8 @@ button.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
 @media (prefers-color-scheme:dark){button.pri{color:#06201d}}
 select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 9px;min-width:0}
 #map{height:260px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px;z-index:1}
-.big{font-size:40px;font-weight:800;line-height:1;color:var(--teal)}
-.big small{font-size:16px;font-weight:600;color:var(--mute)}
+.big{font-size:30px;font-weight:800;line-height:1;color:var(--teal)}
+.big small{font-size:13px;font-weight:600;color:var(--mute)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .kv div{background:var(--tealbg);border-radius:10px;padding:8px 10px}
 .kv span{display:block;font-size:12px;color:var(--mute)}
@@ -75,16 +75,18 @@ th{color:var(--mute);font-weight:600;font-size:12.5px}
 <!-- 海況 -->
 <section class="tab" id="t-now">
   <div class="card" id="banner"></div>
-  <div class="row" style="margin-bottom:8px">
-    <select id="spotSel" style="flex:1"></select>
+  <div class="row" style="margin-bottom:4px">
+    <label for="spotSel" style="font-weight:700;color:var(--teal);white-space:nowrap">📍 釣點選擇</label><select id="spotSel" style="flex:1"></select>
   </div>
   <div id="map"></div>
+  <div class="mute" style="margin:-6px 0 10px">👆 按住紅點拖曳，或點地圖任一處，就能移動釣點位置</div>
   <div class="card">
     <h2>飛行距離 → 水深</h2>
     <div class="row" style="justify-content:space-between">
       <div class="big"><span id="dDist">300</span><small> m</small></div>
-      <div style="text-align:right"><div class="big"><span id="dDepth">—</span><small> m 深</small></div><div class="mute" id="dSrc"></div></div>
+      <div class="big"><span id="dDepth">—</span><small> m 深</small></div>
     </div>
+    <div class="mute" id="dSrc" style="text-align:right;margin-top:2px"></div>
     <input type="range" id="slider" min="50" max="1500" step="10" value="300">
     <div id="prof"></div>
     <div class="row mute" style="justify-content:space-between">
@@ -256,7 +258,9 @@ function initMap() {
   map = L.map('map', { zoomControl: false, attributionControl: true }).setView([S.lat, S.lon], 13);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   for (const s of D.spots) L.circleMarker([s.lat, s.lon], { radius: 5, color: '#0f766e', fillColor: '#14b8a6', fillOpacity: .9, weight: 2 }).addTo(map).bindTooltip(s.n).on('click', () => setLoc(s.lat, s.lon, s.n));
-  mk = L.circleMarker([S.lat, S.lon], { radius: 8, color: '#fff', fillColor: '#e8573f', fillOpacity: 1, weight: 3 }).addTo(map);
+  mk = L.marker([S.lat, S.lon], { draggable: true, autoPan: true, icon: L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17],
+    html: '<div style="width:34px;height:34px;border-radius:50%;background:rgba(232,87,63,.25);display:flex;align-items:center;justify-content:center"><div style="width:18px;height:18px;border-radius:50%;background:#e8573f;border:3px solid #fff;box-shadow:0 1px 4px #0006"></div></div>' }) }).addTo(map);
+  mk.on('dragend', () => { const ll = mk.getLatLng(); setLoc(ll.lat, ll.lng, null); });
   line = L.polyline([], { color: '#e8573f', weight: 3, dashArray: '6 6' }).addTo(map);
   drop = L.circleMarker([0, 0], { radius: 6, color: '#e8573f', fillColor: '#fff', fillOpacity: 1, weight: 3 }).addTo(map);
   map.on('click', e => setLoc(e.latlng.lat, e.latlng.lng, null));
@@ -546,7 +550,7 @@ addEventListener('hashchange', tab);
   Z = new Int16Array(await (await fetch('bathy.bin')).arrayBuffer());
   if (!LOG) { LOG = []; LS.set('log', LOG); }
   const sel = $('spotSel');
-  sel.innerHTML = '<option value="">— 選釣點 —</option>' + ['花蓮', '台東'].map(c => `<optgroup label="${c}">` + D.spots.filter(s => s.c === c).map(s => `<option>${s.n}</option>`).join('') + '</optgroup>').join('');
+  sel.innerHTML = '<option value="">— 請選擇 —</option>' + ['花蓮', '台東'].map(c => `<optgroup label="${c}">` + D.spots.filter(s => s.c === c).map(s => `<option>${s.n}</option>`).join('') + '</optgroup>').join('');
   sel.onchange = () => { const s = D.spots.find(x => x.n === sel.value); if (s) setLoc(s.lat, s.lon, s.n); };
   $('slider').value = S.dist; $('slider').oninput = e => setDist(+e.target.value);
   $('bm').onclick = () => { S.brg = (S.brg + 350) % 360; refreshDepth(); };
