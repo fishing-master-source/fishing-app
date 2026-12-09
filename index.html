@@ -102,8 +102,9 @@ th{color:var(--mute);font-weight:600;font-size:12.5px}
 </section>
 <!-- 出魚指數 -->
 <section class="tab" id="t-idx">
-  <div class="card"><h2>土魠出魚指數・7 天 <span class="mute" id="idxSpot"></span></h2><div id="idxTbl"></div>
-    <div class="mute" style="margin-top:6px">月份＋海溫＋北向流的經驗規則，不是保證。≥5 好、3–4 普通、≤2 差</div></div>
+  <div class="card"><h2>土魠出魚指數・7 天 <span class="mute" id="idxSpot"></span></h2>
+    <div id="southSum" style="background:var(--tealbg);border-radius:10px;padding:8px 10px;margin-bottom:6px"></div><div id="idxTbl"></div>
+    <div class="mute" style="margin-top:6px">月份＋海溫＋北向流的經驗規則，不是保證。≥5 好、3–4 普通、≤2 差<br>南流時間是海流模型預報（離岸 15 km），可能差幾小時；靠岸邊潮汐造成的短暫反流抓不到</div></div>
   <div class="card"><h2>好條件通知</h2>
     <div class="row"><button class="pri" id="notiBtn">開啟通知</button><span class="mute" id="notiSt"></span></div>
     <div class="mute" style="margin-top:6px">以開啟時的釣點為準。App 開著時一定提醒；關掉時只有 Android Chrome「加到主畫面」才可能背景檢查（約每 12 小時）。</div>
@@ -401,11 +402,29 @@ function renderIdx() {
   const gust = {}; if (W) W.time.forEach((t, i) => { const d = t.slice(0, 10), h = +t.slice(11, 13); if (h >= 5 && h <= 22) gust[d] = Math.max(gust[d] || 0, W.wind_gusts_10m[i]); });
   const wk = '日一二三四五六';
   $('idxSpot').textContent = S.name;
+  // 南流時段（北向分量 < 0）
+  const hc = M.cur, hrs = hc.time.map((t, i) => { const v = hc.ocean_current_velocity[i], dr = hc.ocean_current_direction[i]; return { t: CORE.T(t), d: t.slice(0, 10), h: t.slice(11, 13), n: v == null || dr == null ? null : CORE.north(v, dr) }; }).filter(x => x.n != null);
+  const runs = []; let cur = null;
+  hrs.forEach(x => { if (x.n < 0) { if (!cur) cur = { s: x.t, e: x.t, min: x.n }; else { cur.e = x.t; cur.min = Math.min(cur.min, x.n); } } else if (cur) { runs.push(cur); cur = null; } });
+  if (cur) { cur.open = true; runs.push(cur); }
+  const now = Date.now(), fut = runs.filter(r => r.e + 3600e3 > now);
+  const md = t => fmtD(t) + ' ' + fmtT(t);
+  $('southSum').innerHTML = fut.length
+    ? (fut[0].s <= now ? `🔄 <b>現在是南流</b>，預估到 <b>${md(fut[0].e + 3600e3)}</b>${fut[0].open ? ' 以後' : ''}` : `🔄 下一次南流：<b>${md(fut[0].s)}</b> 起，約 <b>${Math.round((fut[0].e - fut[0].s) / 3600e3) + 1} 小時</b>${fut[0].open ? '以上' : ''}`)
+    : '未來 7 天預報<b>沒有南流</b>，整週都是北流';
+  const dayLine = d => {
+    const rs = fut.filter(r => fmtD(r.s) === fmtD(CORE.T(d + 'T12:00')) || fmtD(r.e) === fmtD(CORE.T(d + 'T12:00')) || (r.s < CORE.T(d + 'T00:00') && r.e > CORE.T(d + 'T23:00')));
+    if (rs.length) return '🔄 南流 ' + rs.map(r => { const a = Math.max(r.s, CORE.T(d + 'T00:00')), b = Math.min(r.e + 3600e3, CORE.T(d + 'T23:00') + 3600e3); return fmtT(a) + '–' + (b >= CORE.T(d + 'T23:00') + 3600e3 ? '24:00' : fmtT(b)); }).join('、');
+    const dh = hrs.filter(x => x.d === d); if (!dh.length) return '';
+    const w = dh.reduce((a, b) => b.n < a.n ? b : a);
+    return `北流整天・最弱約 ${w.h} 時（${w.n.toFixed(2)} 節）`;
+  };
   $('idxTbl').innerHTML = '<table><tr><th>日期</th><th>指數</th><th>水溫</th><th>北向流</th><th>最大陣風</th></tr>' + IDX.map(d => {
     const cl = d.score >= 5 ? 'p-good' : d.score >= 3 ? 'p-warn' : 'p-bad', ic = d.score >= 5 ? '●' : d.score >= 3 ? '◐' : '○';
-    const g = gust[d.date];
-    return `<tr><td>${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${wk[new Date(d.date).getUTCDay()]}）</td><td><span class="pill ${cl}">${ic} ${d.label} ${d.score}</span></td>
-      <td>${d.sst?.toFixed(1) ?? '—'}°</td><td>${d.n?.toFixed(2) ?? '—'} ${CORE.curLabel(d.n)}</td><td style="${g >= 10 ? 'color:var(--bad);font-weight:700' : ''}">${g != null ? g.toFixed(0) + ' m/s' : '—'}</td></tr>`;
+    const g = gust[d.date], dl = dayLine(d.date), south = dl.startsWith('🔄');
+    return `<tr><td style="border:0">${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${wk[new Date(d.date).getUTCDay()]}）</td><td style="border:0"><span class="pill ${cl}">${ic} ${d.label} ${d.score}</span></td>
+      <td style="border:0">${d.sst?.toFixed(1) ?? '—'}°</td><td style="border:0">${d.n?.toFixed(2) ?? '—'} ${CORE.curLabel(d.n)}</td><td style="border:0;${g >= 10 ? 'color:var(--bad);font-weight:700' : ''}">${g != null ? g.toFixed(0) + ' m/s' : '—'}</td></tr>
+      <tr><td colspan="5" style="text-align:left;padding-top:0;font-size:12.5px;${south ? 'color:var(--teal);font-weight:700' : 'color:var(--mute)'}">${dl}</td></tr>`;
   }).join('') + '</table>';
   const good = IDX.filter(d => d.score >= 5).slice(0, 3);
   const bn = $('banner');
