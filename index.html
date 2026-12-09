@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>東海岸岸釣</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{--bg:#f4f7f7;--card:#fff;--ink:#132a2a;--mute:#5b6f6f;--line:#dbe5e4;--teal:#0f766e;--teal2:#14b8a6;--tealbg:#e6f4f2;--coral:#e8573f;--band:#c9ece6;--sea:#2b7fb8;--good:#15803d;--warn:#b45309;--bad:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1716;--card:#15211f;--ink:#e6efee;--mute:#93a7a5;--line:#293937;--teal:#2dd4bf;--teal2:#5eead4;--tealbg:#123330;--coral:#ff8a70;--band:#1d4a44;--sea:#5aa9dd;--good:#4ade80;--warn:#fbbf24;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:1000;background:var(--teal);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:8px}
+@media (prefers-color-scheme:dark){header{background:#0b3b36}}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:1000;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:12px}
+nav a b{display:block;font-size:19px;line-height:1.1}
+nav a.on{color:var(--teal);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:10px}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--mute);font-weight:600;display:flex;align-items:center;gap:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--tealbg);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer}
+button.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
+@media (prefers-color-scheme:dark){button.pri{color:#06201d}}
+select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 9px;min-width:0}
+#map{height:260px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px;z-index:1}
+.big{font-size:40px;font-weight:800;line-height:1;color:var(--teal)}
+.big small{font-size:16px;font-weight:600;color:var(--mute)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kv div{background:var(--tealbg);border-radius:10px;padding:8px 10px}
+.kv span{display:block;font-size:12px;color:var(--mute)}
+.kv b{font-size:19px}
+.mute{color:var(--mute);font-size:12.5px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700}
+.p-good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.p-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.p-bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+input[type=range]{width:100%;accent-color:var(--coral)}
+svg text{fill:var(--mute);font-size:10.5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--mute);font-weight:600;font-size:12.5px}
+#banner{display:none;background:color-mix(in srgb,var(--good) 15%,var(--card));border:1px solid var(--good);color:var(--ink)}
+.fish{display:grid;grid-template-columns:76px 1fr;gap:4px 10px;align-items:center}
+.fish .nm{font-weight:700}
+.dbar{position:relative;height:14px;background:var(--tealbg);border-radius:7px}
+.dbar i{position:absolute;top:0;bottom:0;background:var(--teal2);border-radius:7px;opacity:.75}
+.dbar em{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--coral);border-radius:2px}
+.act{display:flex;gap:3px;margin-top:3px}
+.act span{flex:1;font-size:11px;text-align:center;border-radius:5px;padding:1px 0;border:1px solid transparent}
+.a0{color:var(--mute);opacity:.6}.a1{background:var(--tealbg)}.a2{background:var(--teal2);color:#04211e;font-weight:700}
+.act span.now{border-color:var(--coral)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.grid2 input,.grid2 select{width:100%}
+.grid2 label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.rec{border-bottom:1px solid var(--line);padding:8px 0;display:flex;gap:8px;align-items:flex-start}
+.rec:last-child{border:0}
+.rec .x{margin-left:auto;padding:2px 8px;font-size:12px;white-space:nowrap;flex-shrink:0}
+.hbar{display:grid;grid-template-columns:70px 1fr 28px;gap:6px;align-items:center;font-size:13px;margin:3px 0}
+.hbar i{display:block;height:12px;background:var(--teal2);border-radius:0 4px 4px 0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:3px 7px;border-radius:6px;font-size:12px;display:none;z-index:2000}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">東海岸岸釣</h1><button id="gps" style="background:#fff2;color:#fff;border-color:#fff5">📍 定位</button></header>
+<main>
+<!-- 海況 -->
+<section class="tab" id="t-now">
+  <div class="card" id="banner"></div>
+  <div class="row" style="margin-bottom:8px">
+    <select id="spotSel" style="flex:1"></select>
+  </div>
+  <div id="map"></div>
+  <div class="card">
+    <h2>飛行距離 → 水深</h2>
+    <div class="row" style="justify-content:space-between">
+      <div class="big"><span id="dDist">300</span><small> m</small></div>
+      <div style="text-align:right"><div class="big"><span id="dDepth">—</span><small> m 深</small></div><div class="mute" id="dSrc"></div></div>
+    </div>
+    <input type="range" id="slider" min="50" max="1500" step="10" value="300">
+    <div id="prof"></div>
+    <div class="row mute" style="justify-content:space-between">
+      <span>方向 <b id="brg">—</b>°</span>
+      <span><button id="bm">◀ −10°</button> <button id="bp">+10° ▶</button> <button id="bauto">自動</button></span>
+    </div>
+  </div>
+  <div class="card"><h2>潮汐 <span id="tideName" class="pill p-good"></span></h2>
+    <div class="kv" id="tideKV"></div><div id="tideChart"></div><div class="mute">模型潮位已 +40 分修正（用你 7 筆紀錄驗證，誤差 1–11 分）</div></div>
+  <div class="card"><h2>天氣 <span id="drone"></span></h2><div class="kv" id="wxKV"></div><div id="wxHrs" style="overflow-x:auto"></div></div>
+  <div class="card"><h2>海溫・黑潮</h2><div class="kv" id="seaKV"></div><div class="mute">流速取離岸 15 公里處</div></div>
+  <div class="mute" id="upd" style="text-align:center"></div>
+</section>
+<!-- 出魚指數 -->
+<section class="tab" id="t-idx">
+  <div class="card"><h2>土魠出魚指數・7 天 <span class="mute" id="idxSpot"></span></h2><div id="idxTbl"></div>
+    <div class="mute" style="margin-top:6px">月份＋海溫＋北向流的經驗規則，不是保證。≥5 好、3–4 普通、≤2 差</div></div>
+  <div class="card"><h2>好條件通知</h2>
+    <div class="row"><button class="pri" id="notiBtn">開啟通知</button><span class="mute" id="notiSt"></span></div>
+    <div class="mute" style="margin-top:6px">以開啟時的釣點為準。App 開著時一定提醒；關掉時只有 Android Chrome「加到主畫面」才可能背景檢查（約每 12 小時）。</div>
+  </div>
+</section>
+<!-- 魚種 -->
+<section class="tab" id="t-fish">
+  <div class="card"><h2>目前：<span id="fishCtx"></span></h2>
+    <div class="mute">藍條＝常見深度，紅線＝你現在飛行距離的水深。<b style="color:var(--teal)">✓</b> 在範圍內</div></div>
+  <div class="card" id="fishList"></div>
+</section>
+<!-- 紀錄 -->
+<section class="tab" id="t-log">
+  <div class="card"><h2>新增釣況</h2>
+    <div class="grid2">
+      <label>日期<input type="date" id="fDate"></label>
+      <label>時間<input type="time" id="fTime"></label>
+      <label>魚種<input id="fSp" list="spList"></label>
+      <label>公斤<input id="fKg" type="number" step="0.01" inputmode="decimal"></label>
+      <label>釣點<input id="fSpot" list="spotList"></label>
+      <label>距離 m<input id="fDist" type="number" inputmode="numeric"></label>
+      <label>餌<input id="fBait"></label>
+      <label>餌魚群<select id="fSchool"><option></option><option>有</option><option>沒有</option></select></label>
+      <label>海鳥<select id="fBirds"><option></option><option>有</option><option>沒有</option></select></label>
+      <label>備註<input id="fNote"></label>
+    </div>
+    <datalist id="spList"></datalist><datalist id="spotList"></datalist>
+    <div class="row" style="margin-top:8px"><button class="pri" id="fSave">儲存</button><span class="mute">潮汐、流、水溫、風自動帶入</span></div>
+  </div>
+  <div class="card"><h2>統計</h2><div id="stats"></div></div>
+  <div class="card"><h2>紀錄 <span class="mute" id="logN"></span></h2>
+    <div class="row" style="margin-bottom:6px"><button id="csv">下載 CSV</button><button id="copy">複製</button><button id="imp">匯入 CSV</button><input type="file" id="impF" accept=".csv,text/csv" hidden></div>
+    <div class="mute" style="margin-bottom:6px">紀錄只存在這支手機，不會上傳</div>
+    <div id="logList"></div></div>
+</section>
+</main>
+<nav>
+  <a href="#now" data-t="now"><b>🌊</b>海況</a>
+  <a href="#idx" data-t="idx"><b>🐟</b>出魚指數</a>
+  <a href="#fish" data-t="fish"><b>📖</b>魚種</a>
+  <a href="#log" data-t="log"><b>📝</b>紀錄</a>
+</nav>
+<div id="tip"></div>
+<script src="leaflet.js"></script>
+<script src="core.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const DX = [100, 200, 300, 500, 700, 1000];
+const PER = ['清晨', '白天', '黃昏', '夜間'];
+const WD = ['北','北北東','東北','東北東','東','東南東','東南','南南東','南','南南西','西南','西南西','西','西北西','西北','北北西'];
+const wdir = d => WD[Math.round(d / 22.5) % 16];
+const WC = c => c == null ? '' : c === 0 ? '晴' : c <= 3 ? '多雲' : c <= 48 ? '霧' : c <= 57 ? '毛毛雨' : c <= 67 ? '雨' : c <= 77 ? '雪' : c <= 82 ? '陣雨' : '雷雨';
+const period = h => h >= 5 && h < 8 ? 0 : h >= 8 && h < 16 ? 1 : h >= 16 && h < 19 ? 2 : 3;
+const pad = n => String(n).padStart(2, '0');
+const fmtT = t => { const d = new Date(t + 8 * 3600e3); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); };
+const fmtD = t => { const d = new Date(t + 8 * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
+const tpeNow = () => new Date(Date.now() + 8 * 3600e3);
+const today = () => tpeNow().toISOString().slice(0, 10);
+const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+
+let D, B, Z;            // data.json, bathy.json, Int16Array
+let S = LS.get('state', { lat: 24.178, lon: 121.660, name: '板下沙灘', brg: null, dist: 300 });
+let P = null;           // profile
+let M = null, W = null; // marine (tide point, current point), weather
+let map, mk, line, drop;
+
+// ---------- 水深 ----------
+function z(lat, lon) {
+  const fi = (lat - B.lat0) / B.dlat, fj = (lon - B.lon0) / B.dlon;
+  const i = Math.floor(fi), j = Math.floor(fj);
+  if (i < 0 || j < 0 || i >= B.nlat - 1 || j >= B.nlon - 1) return NaN;
+  const a = fi - i, b = fj - j, g = (r, c) => Z[r * B.nlon + c];
+  return (1 - a) * ((1 - b) * g(i, j) + b * g(i, j + 1)) + a * ((1 - b) * g(i + 1, j) + b * g(i + 1, j + 1));
+}
+function profile(lat, lon, brg) {
+  const st = 25, xs = [], zs = [];
+  for (let t = -1500; t <= 3000; t += st) { const p = CORE.dest(lat, lon, brg, t); xs.push(t); zs.push(z(p[0], p[1])); }
+  let k0 = xs.indexOf(0), s = k0;
+  if (zs[k0] >= 0) { while (s < zs.length && !(zs[s] < 0)) s++; }
+  else { while (s > 0 && zs[s - 1] < 0) s--; }
+  if (s >= zs.length || Math.abs(xs[s]) > 1500) s = k0;
+  const shore = CORE.dest(lat, lon, brg, xs[s]);
+  const x = [], d = [];
+  for (let k = s; k < xs.length; k++) { x.push(xs[k] - xs[s]); d.push(Math.max(0, -zs[k])); }
+  return { shore, x, d, brg };
+}
+function autoBrg(lat, lon) {
+  let best = 90, bv = -1;
+  for (let b = 30; b <= 180; b += 10) { const p = profile(lat, lon, b), v = depthAt(p, 1000); if (v > bv) { bv = v; best = b; } }
+  return best;
+}
+function depthAt(p, m) {
+  const k = Math.min(p.x.length - 1, Math.round(m / 25));
+  return p.d[k];
+}
+function nearSpot() {
+  let best = null, bd = 1200;
+  for (const s of D.spots) { const d = CORE.dist(S.lat, S.lon, s.lat, s.lon); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+function curated(s, m) {
+  if (!s || m > 1000) return null;
+  if (m <= 100) return s.d[0] * m / 100;
+  for (let i = 1; i < DX.length; i++) if (m <= DX[i]) { const f = (m - DX[i - 1]) / (DX[i] - DX[i - 1]); return s.d[i - 1] + f * (s.d[i] - s.d[i - 1]); }
+}
+function curDepth() {
+  const sp = nearSpot(), c = curated(sp, S.dist);
+  return c != null ? { v: c, src: '釣點資料（' + sp.n + '）', m: depthAt(P, S.dist) } : { v: depthAt(P, S.dist), src: 'NOAA ETOPO 模型' };
+}
+
+// ---------- 圖 ----------
+const NS = 'http://www.w3.org/2000/svg';
+function svg(w, h) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.style.width = '100%'; s.style.display = 'block'; return s; }
+function el(s, tag, at, txt) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; s.appendChild(e); return e; }
+function tip(e, html) { const t = $('tip'); if (!html) { t.style.display = 'none'; return; } t.innerHTML = html; t.style.display = 'block'; t.style.left = Math.min(e.clientX + 12, innerWidth - 140) + 'px'; t.style.top = (e.clientY - 34) + 'px'; }
+
+function drawProfile() {
+  const W_ = 400, H = 190, L = 32, Rr = 10, T = 8, Bt = 24, xmax = 1500;
+  const n = Math.min(P.x.length, xmax / 25 + 1), xs = P.x.slice(0, n), ds = P.d.slice(0, n);
+  const sp = nearSpot();
+  let dm = Math.max(80, ...ds); if (sp) dm = Math.max(dm, ...sp.d);
+  dm = Math.ceil(dm / 50) * 50;
+  const X = v => L + v / xmax * (W_ - L - Rr), Y = v => T + v / dm * (H - T - Bt);
+  const s = svg(W_, H);
+  el(s, 'rect', { x: L, y: Y(10), width: W_ - L - Rr, height: Y(70) - Y(10), fill: 'var(--band)', opacity: .7 });
+  el(s, 'text', { x: W_ - Rr - 4, y: Y(10) + 13, 'text-anchor': 'end' }, '土魠層 10–70 m');
+  for (let g = 0; g <= dm; g += dm > 200 ? 100 : 50) { el(s, 'line', { x1: L, x2: W_ - Rr, y1: Y(g), y2: Y(g), stroke: 'var(--line)' }); el(s, 'text', { x: L - 5, y: Y(g) + 4, 'text-anchor': 'end' }, g); }
+  for (let g = 0; g <= xmax; g += 250) el(s, 'text', { x: X(g), y: H - 6, 'text-anchor': 'middle' }, g === 0 ? '岸' : g);
+  let dpath = `M${X(0)},${Y(0)} ` + xs.map((x, i) => `L${X(x)},${Y(ds[i])}`).join(' ');
+  el(s, 'path', { d: dpath + ` L${X(xs[xs.length - 1])},${Y(0)} Z`, fill: 'var(--sea)', opacity: .14 });
+  el(s, 'path', { d: dpath, fill: 'none', stroke: 'var(--sea)', 'stroke-width': 2 });
+  if (sp) {
+    el(s, 'path', { d: 'M' + DX.map((x, i) => `${X(x)},${Y(sp.d[i])}`).join(' L'), fill: 'none', stroke: 'var(--teal)', 'stroke-width': 2, 'stroke-dasharray': '5 4' });
+    DX.forEach((x, i) => el(s, 'circle', { cx: X(x), cy: Y(sp.d[i]), r: 4, fill: 'var(--teal)', stroke: 'var(--card)', 'stroke-width': 2 }));
+  }
+  const cd = curDepth();
+  el(s, 'line', { x1: X(S.dist), x2: X(S.dist), y1: T, y2: H - Bt, stroke: 'var(--coral)', 'stroke-width': 2 });
+  el(s, 'circle', { cx: X(S.dist), cy: Y(cd.v), r: 5, fill: 'var(--coral)', stroke: 'var(--card)', 'stroke-width': 2 });
+  const hit = el(s, 'rect', { x: L, y: 0, width: W_ - L - Rr, height: H, fill: 'transparent' });
+  hit.addEventListener('pointermove', e => {
+    const r = s.getBoundingClientRect(), xv = Math.max(0, Math.min(xmax, ((e.clientX - r.left) / r.width * W_ - L) / (W_ - L - Rr) * xmax));
+    const c = curated(sp, xv); tip(e, `${Math.round(xv)} m：<b>${Math.round(c ?? depthAt(P, xv))} m 深</b>`);
+  });
+  hit.addEventListener('pointerleave', () => tip());
+  hit.addEventListener('click', e => { const r = s.getBoundingClientRect(); setDist(Math.round(((e.clientX - r.left) / r.width * W_ - L) / (W_ - L - Rr) * xmax / 10) * 10); });
+  $('prof').replaceChildren(s);
+  if (sp) { const lg = document.createElement('div'); lg.className = 'mute'; lg.innerHTML = '<span style="color:var(--sea)">━</span> 模型　<span style="color:var(--teal)">┅●</span> 釣點資料'; $('prof').appendChild(lg); }
+}
+
+// ---------- 地圖 ----------
+function initMap() {
+  map = L.map('map', { zoomControl: false, attributionControl: true }).setView([S.lat, S.lon], 13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+  for (const s of D.spots) L.circleMarker([s.lat, s.lon], { radius: 5, color: '#0f766e', fillColor: '#14b8a6', fillOpacity: .9, weight: 2 }).addTo(map).bindTooltip(s.n).on('click', () => setLoc(s.lat, s.lon, s.n));
+  mk = L.circleMarker([S.lat, S.lon], { radius: 8, color: '#fff', fillColor: '#e8573f', fillOpacity: 1, weight: 3 }).addTo(map);
+  line = L.polyline([], { color: '#e8573f', weight: 3, dashArray: '6 6' }).addTo(map);
+  drop = L.circleMarker([0, 0], { radius: 6, color: '#e8573f', fillColor: '#fff', fillOpacity: 1, weight: 3 }).addTo(map);
+  map.on('click', e => setLoc(e.latlng.lat, e.latlng.lng, null));
+}
+function drawMapLine() {
+  const end = CORE.dest(P.shore[0], P.shore[1], P.brg, S.dist);
+  mk.setLatLng([S.lat, S.lon]); line.setLatLngs([P.shore, end]); drop.setLatLng(end);
+}
+
+// ---------- 位置 ----------
+function setLoc(lat, lon, name, keepBrg) {
+  S.lat = lat; S.lon = lon;
+  S.name = name || (nearSpot() ? nearSpot().n : `${lat.toFixed(4)}, ${lon.toFixed(4)}`);
+  if (!keepBrg || S.brg == null) S.brg = autoBrg(lat, lon);
+  if (isNaN(z(lat, lon))) { alert('這個位置不在地形資料範圍（花蓮～台東沿岸）'); }
+  LS.set('state', S);
+  $('spotSel').value = D.spots.find(s => s.n === S.name) ? S.name : '';
+  map.setView([lat, lon], Math.max(map.getZoom(), 13));
+  refreshDepth(); loadOcean();
+}
+function setDist(m) { S.dist = Math.max(50, Math.min(1500, m)); $('slider').value = S.dist; LS.set('state', S); refreshDepth(true); }
+function refreshDepth(light) {
+  if (!light) P = profile(S.lat, S.lon, S.brg);
+  $('ttl').textContent = S.name; $('brg').textContent = S.brg;
+  const cd = curDepth();
+  $('dDist').textContent = S.dist;
+  $('dDepth').textContent = isNaN(cd.v) ? '—' : Math.round(cd.v);
+  $('dSrc').textContent = cd.src + (cd.m != null && !isNaN(cd.m) ? `・模型 ${Math.round(cd.m)} m` : '') + (cd.v >= 10 && cd.v <= 70 ? '・在土魠層 ✓' : '');
+  drawProfile(); drawMapLine(); renderFish();
+  $('fDist').placeholder = S.dist; $('fSpot').placeholder = S.name;
+}
+
+// ---------- 海況資料 ----------
+async function getJSON(url, ttlMin) {
+  const k = 'c:' + url, c = LS.get(k);
+  if (c && Date.now() - c.t < ttlMin * 60e3) return c.j;
+  try {
+    const r = await fetch(url); const j = await r.json();
+    if (j.error) throw new Error(j.reason);
+    try { LS.set(k, { t: Date.now(), j }); } catch { pruneCache(); }
+    return j;
+  } catch (e) { if (c) return c.j; throw e; }
+}
+function pruneCache() { Object.keys(localStorage).filter(k => k.startsWith('c:')).forEach(k => localStorage.removeItem(k)); }
+async function loadOcean() {
+  const sh = P.shore, tp = [4000, 8000, 12000].map(m => CORE.dest(sh[0], sh[1], S.brg, m)), cp = CORE.dest(sh[0], sh[1], S.brg, 15000);
+  const R2 = v => +v.toFixed(2);
+  ['tideKV', 'wxKV', 'seaKV'].forEach(i => $(i).innerHTML = '<span class="mute">讀取中…</span>');
+  try {
+    const arr = await getJSON(CORE.marineURL([tp[0], tp[1], tp[2], cp].map(p => [R2(p[0]), R2(p[1])])), 180);
+    const a = Array.isArray(arr) ? arr : [arr];
+    const tide = a.slice(0, 3).find(x => x.hourly.sea_level_height_msl.some(v => v != null)) || a[0];
+    M = { tide: tide.hourly, cur: a[3].hourly };
+    renderTide(); renderSea(); renderIdx();
+  } catch (e) { $('tideKV').innerHTML = $('seaKV').innerHTML = `<span class="mute">海況讀取失敗：${e.message}</span>`; }
+  try {
+    W = (await getJSON(CORE.weatherURL(R2(sh[0]), R2(sh[1])), 60)).hourly;
+    renderWx(); renderIdx();
+  } catch (e) { $('wxKV').innerHTML = `<span class="mute">天氣讀取失敗：${e.message}</span>`; }
+  $('upd').textContent = '更新 ' + fmtT(Date.now()) + '・資料：Open-Meteo';
+}
+function hourIdx(h, t) { let k = -1; for (let i = 0; i < h.time.length; i++) if (CORE.T(h.time[i]) <= t) k = i; return k; }
+
+// 潮汐：拋物線找極值，+40 分
+function extremes(h) {
+  const v = h.sea_level_height_msl, ts = h.time.map(CORE.T), out = [];
+  for (let i = 1; i < v.length - 1; i++) {
+    const a = v[i - 1], b = v[i], c = v[i + 1]; if (a == null || b == null || c == null) continue;
+    const hi = b >= a && b > c, lo = b <= a && b < c; if (!hi && !lo) continue;
+    const den = a - 2 * b + c, o = den ? 0.5 * (a - c) / den : 0;
+    out.push({ t: ts[i] + o * 3600e3 + 40 * 60e3, h: b - 0.25 * (a - c) * o, hi });
+  }
+  // 去掉幅度太小的假極值
+  const f = []; for (const e of out) { if (f.length && Math.abs(e.h - f[f.length - 1].h) < 0.08) { f.pop(); continue; } f.push(e); }
+  return f;
+}
+function tideAt(t) {
+  if (!M) return null;
+  const ex = extremes(M.tide), prev = [...ex].reverse().find(e => e.t <= t), next = ex.find(e => e.t > t);
+  return { name: CORE.tideName(t), phase: prev ? (prev.hi ? '退' : '漲') : next ? (next.hi ? '漲' : '退') : '', prev, next, ex };
+}
+function renderTide() {
+  const now = Date.now(), ta = tideAt(now);
+  $('tideName').textContent = ta.name;
+  const nx = ta.ex.filter(e => e.t > now).slice(0, 4);
+  const near = ta.ex.filter(e => Math.abs(e.t - now) < 3600e3).length ? '・轉潮 ±1 小時內' : '';
+  $('tideKV').innerHTML = `<div><span>現在</span><b>${ta.phase}潮</b><span>${near}</span></div>` +
+    nx.map(e => `<div><span>${e.hi ? '滿潮' : '乾潮'}${fmtD(e.t) !== fmtD(now) ? ' ' + fmtD(e.t) : ''}</span><b>${fmtT(e.t)}</b></div>`).join('');
+  // 曲線：前 6 小時到後 30 小時
+  const h = M.tide, pts = h.time.map((s, i) => [CORE.T(s) + 40 * 60e3, h.sea_level_height_msl[i]]).filter(p => p[1] != null && p[0] > now - 6 * 3600e3 && p[0] < now + 30 * 3600e3);
+  if (pts.length < 3) return;
+  const Wd = 400, H = 160, L = 28, Rr = 8, T = 18, Bt = 34, t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  const lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  const X = t => L + (t - t0) / (t1 - t0) * (Wd - L - Rr), Y = v => T + (hi - v) / (hi - lo || 1) * (H - T - Bt);
+  const s = svg(Wd, H);
+  [lo, (lo + hi) / 2, hi].forEach(g => { el(s, 'line', { x1: L, x2: Wd - Rr, y1: Y(g), y2: Y(g), stroke: 'var(--line)' }); el(s, 'text', { x: L - 4, y: Y(g) + 4, 'text-anchor': 'end' }, g.toFixed(1)); });
+  for (let t = Math.ceil(t0 / 21600e3) * 21600e3; t < t1; t += 21600e3) el(s, 'text', { x: X(t), y: H - 4, 'text-anchor': 'middle' }, fmtT(t));
+  el(s, 'path', { d: 'M' + pts.map(p => `${X(p[0])},${Y(p[1])}`).join(' L'), fill: 'none', stroke: 'var(--sea)', 'stroke-width': 2 });
+  ta.ex.filter(e => e.t > t0 && e.t < t1).forEach(e => { el(s, 'circle', { cx: X(e.t), cy: Y(e.h), r: 4, fill: 'var(--sea)', stroke: 'var(--card)', 'stroke-width': 2 }); el(s, 'text', { x: X(e.t), y: e.hi ? Y(e.h) - 7 : Y(e.h) + 15, 'text-anchor': 'middle', style: 'fill:var(--ink)' }, (e.hi ? '滿 ' : '乾 ') + fmtT(e.t)); });
+  el(s, 'line', { x1: X(now), x2: X(now), y1: T, y2: H - Bt, stroke: 'var(--coral)', 'stroke-width': 2 });
+  el(s, 'text', { x: X(now) + 4, y: H - Bt - 4, style: 'fill:var(--coral)' }, '現在');
+  $('tideChart').replaceChildren(s);
+}
+function renderWx() {
+  const k = hourIdx(W, Date.now()); if (k < 0) return;
+  const g = W.wind_gusts_10m[k], rain = W.precipitation[k];
+  $('wxKV').innerHTML = `<div><span>天氣</span><b>${WC(W.weather_code[k])} ${Math.round(W.temperature_2m[k])}°</b></div>
+    <div><span>風（${wdir(W.wind_direction_10m[k])}）</span><b>${W.wind_speed_10m[k].toFixed(1)} m/s</b></div>
+    <div><span>陣風</span><b>${g.toFixed(1)} m/s</b></div><div><span>雨量</span><b>${rain} mm</b></div>`;
+  const ok = g < 10 && rain < 1;
+  $('drone').className = 'pill ' + (ok ? 'p-good' : 'p-bad'); $('drone').textContent = ok ? '✓ 可飛' : '✕ 不建議飛';
+  let t = '<table><tr><th>時</th>', r1 = '<tr><th>陣風</th>', r2 = '<tr><th>雨</th>', r3 = '<tr><th>天氣</th>';
+  for (let i = k; i < Math.min(k + 12, W.time.length); i++) {
+    const gg = W.wind_gusts_10m[i], bad = gg >= 10 || W.precipitation[i] >= 1;
+    t += `<th>${W.time[i].slice(11, 13)}</th>`; r1 += `<td style="${bad ? 'color:var(--bad);font-weight:700' : ''}">${Math.round(gg)}</td>`;
+    r2 += `<td>${W.precipitation[i] || ''}</td>`; r3 += `<td>${WC(W.weather_code[i])}</td>`;
+  }
+  $('wxHrs').innerHTML = t + '</tr>' + r3 + '</tr>' + r1 + '</tr>' + r2 + '</tr></table>';
+}
+function curAt(t) {
+  const h = M.cur, k = hourIdx(h, t); if (k < 0) return null;
+  const v = h.ocean_current_velocity[k], d = h.ocean_current_direction[k];
+  return { kn: v / 1.852, dir: d, n: CORE.north(v, d), sst: h.sea_surface_temperature[k] };
+}
+function renderSea() {
+  const c = curAt(Date.now()); if (!c) return;
+  const lab = CORE.curLabel(c.n);
+  $('seaKV').innerHTML = `<div><span>海溫</span><b>${c.sst?.toFixed(1)}°C</b></div>
+    <div><span>黑潮強弱</span><b>${lab}</b><span>北向 ${c.n.toFixed(2)} 節</span></div>
+    <div><span>流速・流向</span><b>${c.kn.toFixed(2)} 節</b><span>往${wdir(c.dir)}</span></div>`;
+}
+
+// ---------- 出魚指數 ----------
+let IDX = [];
+function renderIdx() {
+  if (!M) return;
+  IDX = CORE.daily(M.cur).filter(d => d.date >= today()).slice(0, 7);
+  const gust = {}; if (W) W.time.forEach((t, i) => { const d = t.slice(0, 10), h = +t.slice(11, 13); if (h >= 5 && h <= 22) gust[d] = Math.max(gust[d] || 0, W.wind_gusts_10m[i]); });
+  const wk = '日一二三四五六';
+  $('idxSpot').textContent = S.name;
+  $('idxTbl').innerHTML = '<table><tr><th>日期</th><th>指數</th><th>水溫</th><th>北向流</th><th>最大陣風</th></tr>' + IDX.map(d => {
+    const cl = d.score >= 5 ? 'p-good' : d.score >= 3 ? 'p-warn' : 'p-bad', ic = d.score >= 5 ? '●' : d.score >= 3 ? '◐' : '○';
+    const g = gust[d.date];
+    return `<tr><td>${+d.date.slice(5, 7)}/${+d.date.slice(8)}（${wk[new Date(d.date).getUTCDay()]}）</td><td><span class="pill ${cl}">${ic} ${d.label} ${d.score}</span></td>
+      <td>${d.sst?.toFixed(1) ?? '—'}°</td><td>${d.n?.toFixed(2) ?? '—'} ${CORE.curLabel(d.n)}</td><td style="${g >= 10 ? 'color:var(--bad);font-weight:700' : ''}">${g != null ? g.toFixed(0) + ' m/s' : '—'}</td></tr>`;
+  }).join('') + '</table>';
+  const good = IDX.filter(d => d.score >= 5).slice(0, 3);
+  const bn = $('banner');
+  if (good.length) { bn.style.display = 'block'; bn.innerHTML = `🐟 <b>好條件</b>：${good.map(d => +d.date.slice(5, 7) + '/' + +d.date.slice(8)).join('、')}　<a href="#idx">看指數</a>`; }
+  else bn.style.display = 'none';
+  notifyIfGood(good);
+}
+
+// ---------- 通知 ----------
+async function saveCfg(cfg) { LS.set('cfg', cfg); if ('caches' in window) (await caches.open('cfg')).put('cfg.json', new Response(JSON.stringify(cfg))); }
+function notiStatus() {
+  const cfg = LS.get('cfg', {});
+  $('notiBtn').textContent = cfg.notify ? '關閉通知' : '開啟通知';
+  $('notiSt').textContent = !('Notification' in window) ? '這個瀏覽器不支援通知' : cfg.notify ? `已開啟（${cfg.name}）` : '';
+}
+$('notiBtn').onclick = async () => {
+  const cfg = LS.get('cfg', {});
+  if (cfg.notify) { cfg.notify = false; await saveCfg(cfg); return notiStatus(); }
+  if (!('Notification' in window)) return notiStatus();
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') { $('notiSt').textContent = '通知權限被拒絕，請到瀏覽器設定開啟'; return; }
+  Object.assign(cfg, { notify: true, lat: P.shore[0], lon: P.shore[1], brg: S.brg, name: S.name, notified: cfg.notified || [] });
+  await saveCfg(cfg); notiStatus();
+  try { const reg = await navigator.serviceWorker.ready; if (reg.periodicSync) await reg.periodicSync.register('tuo-check', { minInterval: 12 * 3600e3 }); } catch { }
+  renderIdx();
+};
+async function notifyIfGood(good) {
+  const cfg = LS.get('cfg', {}); if (!cfg.notify || !good.length || Notification.permission !== 'granted') return;
+  if (CORE.dist(cfg.lat, cfg.lon, P.shore[0], P.shore[1]) > 3000) return; // 只通知設定的釣點
+  const d = good.find(x => !(cfg.notified || []).includes(x.date)); if (!d) return;
+  cfg.notified = [...(cfg.notified || []), d.date].slice(-20); await saveCfg(cfg);
+  const body = `${+d.date.slice(5, 7)}/${+d.date.slice(8)} ${cfg.name}｜水溫 ${d.sst?.toFixed(1)}°C・北向流 ${d.n?.toFixed(2)} 節`;
+  try { (await navigator.serviceWorker.ready).showNotification('土魠出魚指數：好', { body, icon: 'icon-192.png', tag: 'tuo-' + d.date }); }
+  catch { new Notification('土魠出魚指數：好', { body }); }
+}
+
+// ---------- 魚種 ----------
+function renderFish() {
+  if (!D) return;
+  const h = tpeNow().getUTCHours(), pi = period(h), dep = curDepth().v;
+  $('fishCtx').textContent = `${PER[pi]}・${S.dist} m 處約 ${isNaN(dep) ? '—' : Math.round(dep)} m 深`;
+  const mx = 200;
+  const rows = D.fish.map(f => {
+    const inR = dep >= f.d0 && dep <= f.d1, good = inR && f.act[pi] === 2;
+    return { f, inR, good };
+  }).sort((a, b) => (b.good - a.good) || (b.inR - a.inR) || (b.f.act[pi] - a.f.act[pi]));
+  $('fishList').innerHTML = rows.map(({ f, inR, good }) => `
+    <div class="fish" style="padding:8px 0;border-bottom:1px solid var(--line)">
+      <div><div class="nm">${inR ? '<span style="color:var(--teal)">✓</span> ' : ''}${f.n}</div><div class="mute">${f.sp}</div></div>
+      <div>
+        <div class="dbar" title="${f.d0}–${f.d1} m"><i style="left:${f.d0 / mx * 100}%;width:${(Math.min(f.d1, mx) - f.d0) / mx * 100}%"></i>${isNaN(dep) ? '' : `<em style="left:calc(${Math.min(dep, mx) / mx * 100}% - 1px)"></em>`}</div>
+        <div class="mute" style="font-size:11.5px">${f.d0}–${f.d1} m${good ? '・<b style="color:var(--good)">現在正好</b>' : ''}</div>
+        <div class="act">${f.act.map((a, i) => `<span class="a${a}${i === pi ? ' now' : ''}">${PER[i]}</span>`).join('')}</div>
+        <div class="mute" style="margin-top:3px">${f.ter}｜${f.food}</div>
+      </div>
+    </div>`).join('') + '<div class="mute" style="margin-top:6px">深度軸 0–200 m。活動：深色＝最活躍、淺色＝普通、灰＝少</div>';
+}
+
+// ---------- 紀錄 ----------
+let LOG = LS.get('log', null);
+function condAt(t) {
+  if (!M) return {};
+  const ta = tideAt(t), c = curAt(t), o = {};
+  if (ta && ta.ex.length && t >= ta.ex[0].t - 6 * 3600e3 && t <= ta.ex[ta.ex.length - 1].t) o.tide = `${ta.name}・${ta.phase}潮`;
+  if (c && Math.abs(CORE.T(M.cur.time[hourIdx(M.cur, t)]) - t) < 2 * 3600e3) { o.cur = `${c.kn.toFixed(2)} 節 往${wdir(c.dir)}`; o.sst = +c.sst?.toFixed(1); }
+  if (W) { const k = hourIdx(W, t); if (k >= 0 && Math.abs(CORE.T(W.time[k]) - t) < 2 * 3600e3) o.wind = `${W.wind_speed_10m[k].toFixed(1)} m/s・陣風 ${W.wind_gusts_10m[k].toFixed(1)}`; }
+  return o;
+}
+function initLogForm() {
+  const n = tpeNow();
+  $('fDate').value = n.toISOString().slice(0, 10); $('fTime').value = pad(n.getUTCHours()) + ':' + pad(n.getUTCMinutes());
+  $('spList').innerHTML = D.fish.map(f => `<option value="${f.n}">`).join('') + ['紅甘', '大目甘', '黃尾竹梭'].map(x => `<option value="${x}">`).join('');
+  $('spotList').innerHTML = D.spots.map(s => `<option value="${s.n}">`).join('');
+}
+$('fSave').onclick = () => {
+  const sp = $('fSp').value.trim(); if (!sp) { $('fSp').focus(); return; }
+  const date = $('fDate').value, time = $('fTime').value, t = CORE.T(date + 'T' + time);
+  const c = condAt(t);
+  const yearN = LOG.filter(r => r.sp === sp && r.date.slice(0, 4) === date.slice(0, 4)).length + 1;
+  LOG.push({ id: 'r' + Date.now(), date, time, sp, kg: $('fKg').value ? +$('fKg').value : null, spot: $('fSpot').value || S.name,
+    dist: +($('fDist').value || S.dist), bait: $('fBait').value, fishschool: $('fSchool').value, birds: $('fBirds').value,
+    note: ($('fNote').value ? $('fNote').value + '；' : '') + `今年第 ${yearN} 尾${sp}`,
+    tide: c.tide || '', cur: c.cur || '', sst: c.sst ?? null, wind: c.wind || '' });
+  LS.set('log', LOG);
+  ['fSp', 'fKg', 'fBait', 'fNote', 'fDist', 'fSpot'].forEach(i => $(i).value = ''); $('fSchool').value = $('fBirds').value = '';
+  renderLog();
+  if (!c.tide) alert('已儲存。這個時間超出預報資料範圍，潮汐／流沒有自動帶入。');
+};
+function renderLog() {
+  const L_ = [...LOG].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  $('logN').textContent = LOG.length + ' 筆';
+  $('logList').innerHTML = L_.map(r => `<div class="rec"><div style="min-width:64px"><b>${+r.date.slice(5, 7)}/${+r.date.slice(8)}</b><div class="mute">${r.time}</div></div>
+    <div><b>${r.sp}</b> ${r.kg != null ? r.kg + ' kg' : ''}<div class="mute">${r.spot}・${r.dist} m${r.tide ? '・' + r.tide : ''}${r.sst != null ? '・' + r.sst + '°C' : ''}</div>
+    <div class="mute">${[r.cur, r.wind, r.bait && '餌 ' + r.bait, r.fishschool && '餌魚群' + r.fishschool, r.birds && '海鳥' + r.birds, r.note].filter(Boolean).join('・')}</div></div>
+    <button class="x" data-id="${r.id}">刪除</button></div>`).join('');
+  $('logList').querySelectorAll('.x').forEach(b => b.onclick = () => { if (confirm('刪除這筆？')) { LOG = LOG.filter(r => r.id !== b.dataset.id); LS.set('log', LOG); renderLog(); } });
+  // 統計
+  const cnt = (f) => { const m = {}; LOG.forEach(r => { const k = f(r); if (k) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const bars = (arr) => { const mx = Math.max(1, ...arr.map(a => a[1])); return arr.map(([k, v]) => `<div class="hbar"><span>${k}</span><i style="width:${v / mx * 100}%"></i><span>${v}</span></div>`).join(''); };
+  $('stats').innerHTML = `<div class="grid2"><div><div class="mute">魚種</div>${bars(cnt(r => r.sp))}</div>
+    <div><div class="mute">時段</div>${bars(PER.map(p => [p, LOG.filter(r => PER[period(+r.time.slice(0, 2))] === p).length]))}
+    <div class="mute" style="margin-top:8px">潮</div>${bars(cnt(r => (r.tide || '').split('・')[1]))}</div></div>`;
+}
+const COLS = [['date', '日期'], ['time', '時間'], ['sp', '魚種'], ['kg', '公斤'], ['spot', '釣點'], ['dist', '距離m'], ['bait', '餌'], ['fishschool', '餌魚群'], ['birds', '海鳥'], ['tide', '潮'], ['cur', '流'], ['sst', '水溫'], ['wind', '風'], ['note', '備註']];
+const toCSV = () => '﻿' + [COLS.map(c => c[1]).join(','), ...LOG.map(r => COLS.map(c => `"${String(r[c[0]] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+$('csv').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([toCSV()], { type: 'text/csv' })); a.download = '釣況紀錄_' + today() + '.csv'; a.click(); };
+$('copy').onclick = async () => { await navigator.clipboard.writeText(toCSV().slice(1).replace(/,/g, '\t')); $('copy').textContent = '已複製'; setTimeout(() => $('copy').textContent = '複製', 1500); };
+
+function parseCSV(t) {
+  const rows = [], re = /("([^"]|"")*"|[^,\n]*)(,|\n|$)/g; let row = [], m;
+  t = t.replace(/^\ufeff/, '').replace(/\r/g, '');
+  while ((m = re.exec(t)) && m[0] !== '') { let v = m[1]; if (v[0] === '"') v = v.slice(1, -1).replace(/""/g, '"'); row.push(v); if (m[3] !== ',') { rows.push(row); row = []; } }
+  return rows.filter(r => r.some(x => x !== ''));
+}
+$('imp').onclick = () => $('impF').click();
+$('impF').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rows = parseCSV(await f.text()), hd = rows.shift(), idx = COLS.map(c => hd.indexOf(c[1]));
+  if (idx[0] < 0 || idx[2] < 0) return alert('檔案格式不對（要有「日期」「魚種」欄）');
+  const key = r => r.date + r.time + r.sp; const have = new Set(LOG.map(key)); let n = 0;
+  rows.forEach((r, i) => {
+    const o = { id: 'i' + Date.now() + '_' + i }; COLS.forEach((c, k) => o[c[0]] = idx[k] >= 0 ? r[idx[k]] : '');
+    o.kg = o.kg === '' ? null : +o.kg; o.dist = +o.dist || 0; o.sst = o.sst === '' ? null : +o.sst;
+    if (!have.has(key(o))) { LOG.push(o); have.add(key(o)); n++; }
+  });
+  LS.set('log', LOG); renderLog(); e.target.value = ''; alert(`匯入 ${n} 筆`);
+};
+
+// ---------- 分頁 ----------
+function tab() {
+  const t = (location.hash || '#now').slice(1);
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.t === t));
+  if (t === 'now' && map) setTimeout(() => map.invalidateSize(), 50);
+}
+addEventListener('hashchange', tab);
+
+// ---------- 啟動 ----------
+(async () => {
+  tab();
+  [D, B] = await Promise.all([fetch('data.json').then(r => r.json()), fetch('bathy.json').then(r => r.json())]);
+  Z = new Int16Array(await (await fetch('bathy.bin')).arrayBuffer());
+  if (!LOG) { LOG = []; LS.set('log', LOG); }
+  const sel = $('spotSel');
+  sel.innerHTML = '<option value="">— 選釣點 —</option>' + ['花蓮', '台東'].map(c => `<optgroup label="${c}">` + D.spots.filter(s => s.c === c).map(s => `<option>${s.n}</option>`).join('') + '</optgroup>').join('');
+  sel.onchange = () => { const s = D.spots.find(x => x.n === sel.value); if (s) setLoc(s.lat, s.lon, s.n); };
+  $('slider').value = S.dist; $('slider').oninput = e => setDist(+e.target.value);
+  $('bm').onclick = () => { S.brg = (S.brg + 350) % 360; refreshDepth(); };
+  $('bp').onclick = () => { S.brg = (S.brg + 10) % 360; refreshDepth(); };
+  $('bauto').onclick = () => { S.brg = autoBrg(S.lat, S.lon); refreshDepth(); };
+  $('gps').onclick = () => {
+    if (!navigator.geolocation) return alert('無法定位');
+    $('gps').textContent = '定位中…';
+    navigator.geolocation.getCurrentPosition(p => { $('gps').textContent = '📍 定位'; setLoc(p.coords.latitude, p.coords.longitude, null); },
+      e => { $('gps').textContent = '📍 定位'; alert('定位失敗：' + e.message); }, { enableHighAccuracy: true, timeout: 15000 });
+  };
+  initMap(); initLogForm(); renderLog(); notiStatus();
+  setLoc(S.lat, S.lon, S.name, true);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+})();
+</script>
+</body>
+</html>
