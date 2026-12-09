@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0b3b36">
+<meta name="color-scheme" content="dark">
 <title>東海岸岸釣</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
@@ -11,11 +12,11 @@
 <link rel="stylesheet" href="leaflet.css">
 <style>
 :root{--bg:#f4f7f7;--card:#fff;--ink:#132a2a;--mute:#5b6f6f;--line:#dbe5e4;--teal:#0f766e;--teal2:#14b8a6;--tealbg:#e6f4f2;--coral:#e8573f;--band:#c9ece6;--sea:#2b7fb8;--good:#15803d;--warn:#b45309;--bad:#b91c1c}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1716;--card:#15211f;--ink:#e6efee;--mute:#93a7a5;--line:#293937;--teal:#2dd4bf;--teal2:#5eead4;--tealbg:#123330;--coral:#ff8a70;--band:#1d4a44;--sea:#5aa9dd;--good:#4ade80;--warn:#fbbf24;--bad:#f87171}}
+:root{--bg:#0d1716;--card:#15211f;--ink:#e6efee;--mute:#93a7a5;--line:#293937;--teal:#2dd4bf;--teal2:#5eead4;--tealbg:#123330;--coral:#ff8a70;--band:#1d4a44;--sea:#5aa9dd;--good:#4ade80;--warn:#fbbf24;--bad:#f87171}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:1000;background:var(--teal);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:8px}
-@media (prefers-color-scheme:dark){header{background:#0b3b36}}
+header{background:#0b3b36}
 header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:1000;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav a{flex:1;text-align:center;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:12px}
@@ -29,7 +30,7 @@ section.tab{display:none}section.tab.on{display:block}
 button,select,input,textarea{font:inherit;color:inherit}
 button{background:var(--tealbg);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer}
 button.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
-@media (prefers-color-scheme:dark){button.pri{color:#06201d}}
+button.pri{color:#06201d}
 select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 9px;min-width:0}
 #map{height:260px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px;z-index:1}
 .big{font-size:30px;font-weight:800;line-height:1;color:var(--teal)}
@@ -57,7 +58,7 @@ th{color:var(--mute);font-weight:600;font-size:12.5px}
 .act{display:flex;gap:3px;margin-top:3px}
 .act span{flex:1;font-size:11px;text-align:center;border-radius:5px;padding:1px 0;border:1px solid transparent}
 .a0{background:#e5e7eb;color:#6b7280}.a1{background:#11766c;color:#e6fffb}.a2{background:#3ff0d2;color:#032b26;font-weight:800}
-@media (prefers-color-scheme:dark){.a0{background:#3a3f45;color:#9aa1a9}}
+.a0{background:#3a3f45;color:#9aa1a9}
 .act span.now{border-color:#e11d48;box-shadow:0 0 0 1px #e11d48}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .grid2 input,.grid2 select{width:100%}
