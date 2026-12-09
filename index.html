@@ -113,7 +113,7 @@ th{color:var(--mute);font-weight:600;font-size:12.5px}
 <!-- 魚種 -->
 <section class="tab" id="t-fish">
   <div class="card"><h2>目前：<span id="fishCtx"></span></h2>
-    <div class="mute">藍條＝常見深度，紅線＝你現在飛行距離的水深。<b style="color:var(--teal)">✓</b> 在範圍內</div></div>
+    <div class="mute">綠條＝常見深度，紅線＝你現在飛行距離的水深。<b style="color:var(--teal)">✓</b> 在範圍內</div></div>
   <div class="card" id="fishList"></div>
 </section>
 <!-- 紀錄 -->
@@ -480,7 +480,7 @@ function renderFish() {
         <div class="act">${f.act.map((a, i) => `<span class="a${a}${i === pi ? ' now' : ''}">${PER[i]}</span>`).join('')}</div>
         <div class="mute" style="margin-top:3px">${f.ter}｜${f.food}</div>
       </div>
-    </div>`).join('') + '<div class="mute" style="margin-top:6px">深度軸 0–200 m。活動：深色＝最活躍、淺色＝普通、灰＝少</div>';
+    </div>`).join('') + '<div class="mute" style="margin-top:8px">深度軸 0–200 m</div><div class="act" style="margin-top:4px;max-width:340px"><span class="a2">最活躍</span><span class="a1">普通</span><span class="a0">較少</span><span class="a1 now">紅框＝現在</span></div>';
 }
 
 // ---------- 紀錄 ----------

@@ -1,5 +1,5 @@
 importScripts('core.js');
-const C = 'tuo-v5';
+const C = 'tuo-v6';
 const SHELL = ['./', 'index.html', 'core.js', 'data.json', 'bathy.bin', 'bathy.json', 'manifest.webmanifest',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'leaflet.js', 'leaflet.css'];
 
