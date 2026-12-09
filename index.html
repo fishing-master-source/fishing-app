@@ -583,7 +583,7 @@ addEventListener('hashchange', tab);
   };
   initMap(); initLogForm(); renderLog(); notiStatus();
   setLoc(S.lat, S.lon, S.name, true);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
 })();
 </script>
 </body>

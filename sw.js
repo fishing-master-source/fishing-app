@@ -1,20 +1,21 @@
 importScripts('core.js');
-const C = 'tuo-v7';
+const C = 'tuo-v8';
 const SHELL = ['./', 'index.html', 'core.js', 'data.json', 'bathy.bin', 'bathy.json', 'manifest.webmanifest',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'leaflet.js', 'leaflet.css'];
 
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== 'cfg').map(k => caches.delete(k)))));
   self.clients.claim();
 });
+// 大檔（地形、地圖程式）先用快取；其他先抓網路，抓不到才用快取（離線）
+const BIG = /(bathy\.bin|leaflet\.(js|css)|icon)/;
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(caches.match(e.request).then(r => {
-    const net = fetch(e.request).then(res => { if (res.ok) caches.open(C).then(c => c.put(e.request, res.clone())); return res; }).catch(() => r);
-    return r || net;
-  }));
+  const put = res => { if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return res; };
+  if (BIG.test(u.pathname)) { e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(put))); return; }
+  e.respondWith(fetch(u.href, { cache: 'no-cache' }).then(put).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
 
 // 背景檢查（只有支援 periodic sync 的瀏覽器，例如安裝到主畫面的 Android Chrome）
